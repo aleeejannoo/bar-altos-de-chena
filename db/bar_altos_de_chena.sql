@@ -1,36 +1,41 @@
--- SQLite trae las claves foraneas desactivadas por defecto, hay que activarlas en cada conexion
-PRAGMA foreign_keys = ON;
+CREATE DATABASE IF NOT EXISTS bar_altos_de_chena
+    DEFAULT CHARACTER SET utf8mb4;
 
+USE bar_altos_de_chena;
+
+-- REGEXP_LIKE con 'c' compara distinguiendo mayusculas, porque la collation por defecto no lo hace
 CREATE TABLE IF NOT EXISTS proveedor (
-    rut           TEXT PRIMARY KEY,
-    razon_social  TEXT NOT NULL,
-    telefono      TEXT NOT NULL,
-    correo        TEXT NOT NULL,
-    CHECK (rut GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9K]'
-        OR rut GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9K]'),
-    CHECK (length(trim(razon_social)) > 0),
-    CHECK (telefono GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+    rut           VARCHAR(10)  NOT NULL,
+    razon_social  VARCHAR(100) NOT NULL,
+    telefono      CHAR(9)      NOT NULL,
+    correo        VARCHAR(100) NOT NULL,
+    PRIMARY KEY (rut),
+    CHECK (REGEXP_LIKE(rut, '^[0-9]{7,8}-[0-9K]$', 'c')),
+    CHECK (CHAR_LENGTH(TRIM(razon_social)) > 0),
+    CHECK (REGEXP_LIKE(telefono, '^[0-9]{9}$')),
     CHECK (correo LIKE '%_@_%._%' AND correo NOT LIKE '% %')
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS bebestible (
-    codigo            TEXT PRIMARY KEY,
-    tipo              TEXT NOT NULL,
-    nombre            TEXT NOT NULL,
-    marca             TEXT NOT NULL,
-    volumen_ml        INTEGER NOT NULL,
-    costo_base        INTEGER NOT NULL,
-    estado            TEXT NOT NULL DEFAULT 'En bodega',
-    grado_alcoholico  REAL,
-    categoria         TEXT,
-    formato           TEXT,
-    variedad          TEXT,
-    endulzante        TEXT,
-    rut_proveedor     TEXT NOT NULL REFERENCES proveedor(rut),
-    CHECK (codigo GLOB '[A-Z][A-Z][A-Z]-[0-9][0-9][0-9][0-9]'),
+    codigo            CHAR(8)      NOT NULL,
+    tipo              VARCHAR(20)  NOT NULL,
+    nombre            VARCHAR(100) NOT NULL,
+    marca             VARCHAR(60)  NOT NULL,
+    volumen_ml        INT          NOT NULL,
+    costo_base        INT          NOT NULL,
+    estado            VARCHAR(20)  NOT NULL DEFAULT 'En bodega',
+    grado_alcoholico  DOUBLE,
+    categoria         VARCHAR(20),
+    formato           VARCHAR(20),
+    variedad          VARCHAR(20),
+    endulzante        VARCHAR(20),
+    rut_proveedor     VARCHAR(10)  NOT NULL,
+    PRIMARY KEY (codigo),
+    FOREIGN KEY (rut_proveedor) REFERENCES proveedor(rut),
+    CHECK (REGEXP_LIKE(codigo, '^[A-Z]{3}-[0-9]{4}$', 'c')),
     CHECK (tipo IN ('DESTILADO', 'CERVEZA', 'BEBIDA_SIN_ALCOHOL')),
-    CHECK (length(trim(nombre)) > 0),
-    CHECK (length(trim(marca)) > 0),
+    CHECK (CHAR_LENGTH(TRIM(nombre)) > 0),
+    CHECK (CHAR_LENGTH(TRIM(marca)) > 0),
     CHECK (volumen_ml BETWEEN 200 AND 50000),
     CHECK (costo_base BETWEEN 500 AND 500000),
     CHECK (estado IN ('En bodega', 'En barra', 'Stock bajo', 'Agotado')),
@@ -49,14 +54,14 @@ CREATE TABLE IF NOT EXISTS bebestible (
         AND endulzante IS NOT NULL AND endulzante IN ('Con azúcar', 'Sin azúcar')
         AND grado_alcoholico IS NULL AND categoria IS NULL AND formato IS NULL
     ))
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT OR IGNORE INTO proveedor (rut, razon_social, telefono, correo) VALUES
+INSERT IGNORE INTO proveedor (rut, razon_social, telefono, correo) VALUES
     ('76123456-0', 'Distribuidora Valle Central SpA', '987654321', 'ventas@vallecentral.cl'),
     ('77845210-3', 'Cervecera del Sur Ltda.', '956781234', 'contacto@cerveceradelsur.cl'),
     ('96512300-8', 'Bebidas del Maipo S.A.', '932147856', 'pedidos@bebidasdelmaipo.cl');
 
-INSERT OR IGNORE INTO bebestible
+INSERT IGNORE INTO bebestible
     (codigo, tipo, nombre, marca, volumen_ml, costo_base, estado,
      grado_alcoholico, categoria, formato, variedad, endulzante, rut_proveedor) VALUES
     ('DES-0001', 'DESTILADO', 'Pisco Reservado', 'Alto del Carmen', 750, 7990, 'En barra',

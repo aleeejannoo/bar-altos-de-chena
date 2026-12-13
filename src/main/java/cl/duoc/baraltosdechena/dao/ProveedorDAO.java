@@ -12,7 +12,7 @@ import java.util.List;
 
 public class ProveedorDAO {
 
-    public void insertar(Proveedor proveedor) throws SQLException {
+    public boolean insertar(Proveedor proveedor) throws SQLException {
         String sql = "INSERT INTO proveedor (rut, razon_social, telefono, correo) VALUES (?, ?, ?, ?)";
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -20,7 +20,7 @@ public class ProveedorDAO {
             ps.setString(2, proveedor.getRazonSocial());
             ps.setString(3, proveedor.getTelefono());
             ps.setString(4, proveedor.getCorreo());
-            ps.executeUpdate();
+            return ps.executeUpdate() > 0;
         }
     }
 

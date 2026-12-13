@@ -5,28 +5,30 @@ erDiagram
     PROVEEDOR ||--o{ BEBESTIBLE : abastece
 
     PROVEEDOR {
-        TEXT rut PK
-        TEXT razon_social
-        TEXT telefono
-        TEXT correo
+        VARCHAR(10) rut PK
+        VARCHAR(100) razon_social
+        CHAR(9) telefono
+        VARCHAR(100) correo
     }
 
     BEBESTIBLE {
-        TEXT codigo PK
-        TEXT tipo
-        TEXT nombre
-        TEXT marca
-        INTEGER volumen_ml
-        INTEGER costo_base
-        TEXT estado
-        REAL grado_alcoholico
-        TEXT categoria
-        TEXT formato
-        TEXT variedad
-        TEXT endulzante
-        TEXT rut_proveedor FK
+        CHAR(8) codigo PK
+        VARCHAR(20) tipo
+        VARCHAR(100) nombre
+        VARCHAR(60) marca
+        INT volumen_ml
+        INT costo_base
+        VARCHAR(20) estado
+        DOUBLE grado_alcoholico
+        VARCHAR(20) categoria
+        VARCHAR(20) formato
+        VARCHAR(20) variedad
+        VARCHAR(20) endulzante
+        VARCHAR(10) rut_proveedor FK
     }
 ```
+
+La base de datos es MySQL 8, con tablas `InnoDB` (soportan claves foráneas) y juego de caracteres `utf8mb4`. El script `bar_altos_de_chena.sql` crea la base `bar_altos_de_chena`, las tablas y los datos de prueba.
 
 ## Entidades
 
@@ -51,7 +53,7 @@ Los tres subtipos se guardan en una sola tabla y se distinguen por la columna `t
 | CERVEZA | `grado_alcoholico` (0.0 a 15.0), `formato` (Lata, Botella, Barril) |
 | BEBIDA_SIN_ALCOHOL | `variedad` (Gaseosa, Jugo, Agua, Energética), `endulzante` (Con azúcar, Sin azúcar) |
 
-Esto se controla con restricciones `CHECK` en la tabla, para que no se pueda guardar, por ejemplo, una cerveza con categoría o una bebida con grado alcohólico.
+Esto se controla con restricciones `CHECK` en la tabla (MySQL las aplica desde la versión 8.0.16), para que no se pueda guardar, por ejemplo, una cerveza con categoría o una bebida con grado alcohólico.
 
 ## Relación
 

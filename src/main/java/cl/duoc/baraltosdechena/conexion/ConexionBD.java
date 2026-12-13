@@ -8,18 +8,24 @@ import java.sql.Statement;
 
 public class ConexionBD {
 
-    private static final String URL = "jdbc:sqlite:bar_altos_de_chena.db";
-    private static final String USUARIO = "";
+    private static final String HOST = "localhost";
+    private static final String PUERTO = "3306";
+    private static final String BASE_DATOS = "bar_altos_de_chena";
+    private static final String PARAMETROS = "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago";
+
+    private static final String URL = "jdbc:mysql://" + HOST + ":" + PUERTO + "/" + BASE_DATOS + PARAMETROS;
+    private static final String URL_SERVIDOR = "jdbc:mysql://" + HOST + ":" + PUERTO + "/" + PARAMETROS;
+
+    private static final String USUARIO = "root";
     private static final String CLAVE = "";
 
     public static Connection getConnection() throws SQLException {
-        Connection conn = DriverManager.getConnection(URL, USUARIO, CLAVE);
+        return DriverManager.getConnection(URL, USUARIO, CLAVE);
+    }
 
-        // SQLite deja las claves foraneas desactivadas por defecto en cada conexion nueva
-        try (Statement st = conn.createStatement()) {
-            st.execute("PRAGMA foreign_keys = ON");
-        }
-        return conn;
+    // Conexion sin base seleccionada, para poder crearla si todavia no existe
+    public static Connection getConnectionServidor() throws SQLException {
+        return DriverManager.getConnection(URL_SERVIDOR, USUARIO, CLAVE);
     }
 
     public static void cerrarConexion(Connection conn) {
@@ -42,14 +48,9 @@ public class ConexionBD {
             System.out.println("Conexion establecida con la base de datos");
 
             try (Statement st = conn.createStatement();
-                 ResultSet rs = st.executeQuery("PRAGMA foreign_keys")) {
+                 ResultSet rs = st.executeQuery("SELECT DATABASE()")) {
                 if (rs.next()) {
-                    int estado = rs.getInt(1);
-                    if (estado == 1) {
-                        System.out.println("Claves foraneas activadas: " + estado);
-                    } else {
-                        System.out.println("Claves foraneas desactivadas: " + estado);
-                    }
+                    System.out.println("Base de datos en uso: " + rs.getString(1));
                 }
             }
         } catch (SQLException e) {

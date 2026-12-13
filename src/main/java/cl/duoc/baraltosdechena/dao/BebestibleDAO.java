@@ -19,7 +19,7 @@ public class BebestibleDAO {
     private static final String COLUMNAS = "codigo, tipo, nombre, marca, volumen_ml, costo_base, estado, "
             + "grado_alcoholico, categoria, formato, variedad, endulzante, rut_proveedor";
 
-    public void insertar(Bebestible bebestible) throws SQLException {
+    public boolean insertar(Bebestible bebestible) throws SQLException {
         String sql = "INSERT INTO bebestible (" + COLUMNAS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -32,7 +32,7 @@ public class BebestibleDAO {
             ps.setString(7, bebestible.getEstado());
             llenarCamposSubtipo(ps, bebestible, 8);
             ps.setString(13, bebestible.getRutProveedor());
-            ps.executeUpdate();
+            return ps.executeUpdate() > 0;
         }
     }
 
@@ -109,7 +109,7 @@ public class BebestibleDAO {
             ps.setNull(inicio + 4, Types.VARCHAR);
         } else if (b instanceof BebidaSinAlcohol) {
             BebidaSinAlcohol s = (BebidaSinAlcohol) b;
-            ps.setNull(inicio, Types.REAL);
+            ps.setNull(inicio, Types.DOUBLE);
             ps.setNull(inicio + 1, Types.VARCHAR);
             ps.setNull(inicio + 2, Types.VARCHAR);
             ps.setString(inicio + 3, s.getVariedad());

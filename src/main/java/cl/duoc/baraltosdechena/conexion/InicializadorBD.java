@@ -16,20 +16,13 @@ public class InicializadorBD {
     public static void inicializar() throws SQLException {
         String[] sentencias = leerSentencias();
 
-        try (Connection conn = ConexionBD.getConnection();
+        try (Connection conn = ConexionBD.getConnectionServidor();
              Statement st = conn.createStatement()) {
-            conn.setAutoCommit(false);
-            try {
-                for (int i = 0; i < sentencias.length; i++) {
-                    String sentencia = sentencias[i].trim();
-                    if (!sentencia.isEmpty()) {
-                        st.execute(sentencia);
-                    }
+            for (int i = 0; i < sentencias.length; i++) {
+                String sentencia = sentencias[i].trim();
+                if (!sentencia.isEmpty()) {
+                    st.execute(sentencia);
                 }
-                conn.commit();
-            } catch (SQLException e) {
-                conn.rollback();
-                throw e;
             }
         }
     }

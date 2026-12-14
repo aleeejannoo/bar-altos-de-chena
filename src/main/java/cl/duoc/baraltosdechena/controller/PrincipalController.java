@@ -1,6 +1,7 @@
 package cl.duoc.baraltosdechena.controller;
 
 import cl.duoc.baraltosdechena.model.Bebestible;
+import cl.duoc.baraltosdechena.model.BebidaAlcoholica;
 import cl.duoc.baraltosdechena.model.Proveedor;
 import cl.duoc.baraltosdechena.repository.InventarioRepository;
 
@@ -37,6 +38,9 @@ public class PrincipalController {
 
     @FXML
     private Label lblTotalPrecioVenta;
+
+    @FXML
+    private Label lblResumenSeleccion;
 
     @FXML
     private TextField txtBuscar;
@@ -94,6 +98,13 @@ public class PrincipalController {
                 aplicarFiltro(nuevo);
             }
         });
+
+        tablaBebestibles.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<Bebestible>() {
+            @Override
+            public void changed(ObservableValue<? extends Bebestible> obs, Bebestible anterior, Bebestible nuevo) {
+                mostrarResumen(nuevo);
+            }
+        });
     }
 
     public void setRepository(InventarioRepository repository) {
@@ -126,6 +137,11 @@ public class PrincipalController {
         Bebestible seleccionado = tablaBebestibles.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Sin seleccion", "Seleccione un bebestible de la tabla para eliminar.");
+            return;
+        }
+        if ("Agotado".equals(seleccionado.getEstado())) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Eliminacion no permitida",
+                    "No se puede eliminar un bebestible en estado Agotado.");
             return;
         }
 
@@ -244,6 +260,29 @@ public class PrincipalController {
             mostrarAlerta(Alert.AlertType.ERROR, "Error de indicadores",
                     "No se pudieron actualizar los indicadores: " + e.getMessage());
         }
+    }
+
+    private void mostrarResumen(Bebestible b) {
+        if (b == null) {
+            lblResumenSeleccion.setText("Seleccione un bebestible de la tabla");
+            return;
+        }
+
+        String texto = b.getCodigo() + " - Precio con 10% de descuento: "
+                + formatearPesos(b.calcularPrecioVenta(10));
+
+        if (b instanceof BebidaAlcoholica) {
+            BebidaAlcoholica alcoholica = (BebidaAlcoholica) b;
+            if (alcoholica.esAltaGraduacion()) {
+                texto = texto + "\nAlta graduacion (" + alcoholica.getGradoAlcoholico() + " grados)";
+            } else {
+                texto = texto + "\nGraduacion normal (" + alcoholica.getGradoAlcoholico() + " grados)";
+            }
+        } else {
+            texto = texto + "\nSin alcohol";
+        }
+
+        lblResumenSeleccion.setText(texto);
     }
 
     private void configurarColumnas() {

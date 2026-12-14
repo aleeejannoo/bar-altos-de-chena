@@ -246,24 +246,26 @@ public class FormularioController {
             return;
         }
 
+        if (textoVolumen == null || textoVolumen.trim().isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Validacion", "El campo Volumen (ml) es obligatorio.");
+            return;
+        }
         int volumenMl;
         try {
             volumenMl = Integer.parseInt(textoVolumen.trim());
-        } catch (NullPointerException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validacion", "El campo Volumen (ml) es obligatorio.");
-            return;
         } catch (NumberFormatException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validacion",
                     "El campo Volumen (ml) debe ser un numero entero entre 200 y 50000.");
             return;
         }
 
+        if (textoCosto == null || textoCosto.trim().isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Validacion", "El campo Costo base es obligatorio.");
+            return;
+        }
         int costoBase;
         try {
             costoBase = Integer.parseInt(textoCosto.trim());
-        } catch (NullPointerException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validacion", "El campo Costo base es obligatorio.");
-            return;
         } catch (NumberFormatException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validacion",
                     "El campo Costo base debe ser un numero entero entre 500 y 500000.");
@@ -305,7 +307,7 @@ public class FormularioController {
         Bebestible resultado;
 
         if (TIPO_DESTILADO.equals(tipoSeleccionado)) {
-            double grado = leerDecimal(txtGradoDestilado.getText(),
+            double grado = leerDecimal(txtGradoDestilado.getText(), "Grado alcoholico de destilado",
                     "El campo Grado alcoholico de destilado debe ser un numero entre 16.0 y 70.0.");
             if (Double.isNaN(grado)) {
                 return null;
@@ -318,7 +320,7 @@ public class FormularioController {
             resultado = new Destilado(codigo, nombre, marca, volumenMl, costoBase, estado,
                     proveedor.getRut(), grado, categoria);
         } else if (TIPO_CERVEZA.equals(tipoSeleccionado)) {
-            double grado = leerDecimal(txtGradoCerveza.getText(),
+            double grado = leerDecimal(txtGradoCerveza.getText(), "Grado alcoholico de cerveza",
                     "El campo Grado alcoholico de cerveza debe ser un numero entre 0.0 y 15.0.");
             if (Double.isNaN(grado)) {
                 return null;
@@ -352,17 +354,23 @@ public class FormularioController {
         return resultado;
     }
 
-    private double leerDecimal(String texto, String mensajeError) {
+    private double leerDecimal(String texto, String nombreCampo, String mensajeError) {
         if (texto == null || texto.trim().isEmpty()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validacion", mensajeError);
+            mostrarAlerta(Alert.AlertType.WARNING, "Validacion", "El campo " + nombreCampo + " es obligatorio.");
             return Double.NaN;
         }
+        double valor;
         try {
-            return Double.parseDouble(texto.trim().replace(",", "."));
+            valor = Double.parseDouble(texto.trim().replace(",", "."));
         } catch (NumberFormatException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validacion", mensajeError);
             return Double.NaN;
         }
+        if (Double.isNaN(valor) || Double.isInfinite(valor)) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Validacion", mensajeError);
+            return Double.NaN;
+        }
+        return valor;
     }
 
     private void cargarBebestibleParaEdicion(Bebestible b) {

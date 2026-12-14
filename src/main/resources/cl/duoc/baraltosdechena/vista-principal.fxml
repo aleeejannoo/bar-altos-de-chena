@@ -31,6 +31,11 @@
                     <Label text="Suma total de precios de venta" styleClass="indicador-titulo"/>
                     <Label fx:id="lblTotalPrecioVenta" text="\$0" styleClass="indicador-valor"/>
                 </VBox>
+
+                <VBox styleClass="tarjeta-indicador" spacing="2.0" HBox.hgrow="ALWAYS">
+                    <Label text="Bebestible seleccionado" styleClass="indicador-titulo"/>
+                    <Label fx:id="lblResumenSeleccion" text="Seleccione un bebestible de la tabla" wrapText="true"/>
+                </VBox>
             </HBox>
         </VBox>
     </top>

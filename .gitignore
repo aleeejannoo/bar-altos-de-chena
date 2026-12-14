@@ -6,15 +6,6 @@ target/
 *.iml
 .vscode/
 
-# Configuracion de agentes
-.agents/
-
-# Base de datos SQLite y archivos temporales de SQLite
-*.db
-*.db-journal
-*.db-wal
-*.db-shm
-
 # Archivos temporales y del sistema
 *.log
 *.tmp

@@ -17,7 +17,7 @@ public class ConexionBD {
     private static final String URL_SERVIDOR = "jdbc:mysql://" + HOST + ":" + PUERTO + "/" + PARAMETROS;
 
     private static final String USUARIO = "root";
-    private static final String CLAVE = "";
+    private static final String CLAVE = "root";
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USUARIO, CLAVE);

@@ -1,6 +1,6 @@
 package cl.duoc.baraltosdechena.model;
 
-public class Destilado extends Bebestible {
+public class Destilado extends Bebestible implements BebidaAlcoholica {
 
     public static final String[] CATEGORIAS = {"Pisco", "Ron", "Vodka", "Gin", "Whisky", "Tequila"};
     private static final int MARGEN_PORCENTAJE = 60;
@@ -15,8 +15,14 @@ public class Destilado extends Bebestible {
         setCategoria(categoria);
     }
 
+    @Override
     public double getGradoAlcoholico() {
         return gradoAlcoholico;
+    }
+
+    @Override
+    public boolean esAltaGraduacion() {
+        return gradoAlcoholico >= 35.0;
     }
 
     public void setGradoAlcoholico(double gradoAlcoholico) {

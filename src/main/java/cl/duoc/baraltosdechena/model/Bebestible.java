@@ -12,6 +12,7 @@ public abstract class Bebestible {
     private int costoBase;
     private String estado;
     private String rutProveedor;
+    private Proveedor proveedor;
 
     public Bebestible(String codigo, String nombre, String marca, int volumenMl, int costoBase,
                       String estado, String rutProveedor) {
@@ -27,6 +28,34 @@ public abstract class Bebestible {
     public abstract String getTipo();
 
     public abstract int calcularPrecioVenta();
+
+    public int calcularPrecioVenta(double porcentajeDescuento) {
+        if (porcentajeDescuento < 0.0 || porcentajeDescuento > 50.0) {
+            throw new IllegalArgumentException("El porcentaje de descuento debe estar entre 0 y 50");
+        }
+        int precioNormal = calcularPrecioVenta();
+        return (int) Math.round(precioNormal * (1.0 - porcentajeDescuento / 100.0));
+    }
+
+    public static int indiceEstado(String estado) {
+        if (estado == null) {
+            return -1;
+        }
+        for (int i = 0; i < ESTADOS.length; i++) {
+            if (ESTADOS[i].equals(estado)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static String obtenerSiguienteEstado(String estadoActual) {
+        int indice = indiceEstado(estadoActual);
+        if (indice >= 0 && indice < ESTADOS.length - 1) {
+            return ESTADOS[indice + 1];
+        }
+        return null;
+    }
 
     protected static boolean estaEnLista(String valor, String[] lista) {
         if (valor == null) {
@@ -118,7 +147,22 @@ public abstract class Bebestible {
         if (!Proveedor.esRutValido(rutProveedor)) {
             throw new IllegalArgumentException("El RUT del proveedor no es valido");
         }
-        this.rutProveedor = Proveedor.normalizarRut(rutProveedor);
+        String normalizado = Proveedor.normalizarRut(rutProveedor);
+        this.rutProveedor = normalizado;
+        if (this.proveedor != null && !this.proveedor.getRut().equals(normalizado)) {
+            this.proveedor = null;
+        }
+    }
+
+    public Proveedor getProveedor() {
+        return proveedor;
+    }
+
+    public void setProveedor(Proveedor proveedor) {
+        this.proveedor = proveedor;
+        if (proveedor != null) {
+            this.rutProveedor = proveedor.getRut();
+        }
     }
 
     @Override

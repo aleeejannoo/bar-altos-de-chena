@@ -10,8 +10,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ProveedorDAO {
+public class ProveedorDAO implements IProveedorDAO {
 
+    @Override
     public boolean insertar(Proveedor proveedor) throws SQLException {
         String sql = "INSERT INTO proveedor (rut, razon_social, telefono, correo) VALUES (?, ?, ?, ?)";
         try (Connection conn = ConexionBD.getConnection();
@@ -24,6 +25,7 @@ public class ProveedorDAO {
         }
     }
 
+    @Override
     public Proveedor buscarPorRut(String rut) throws SQLException {
         String sql = "SELECT rut, razon_social, telefono, correo FROM proveedor WHERE rut = ?";
         try (Connection conn = ConexionBD.getConnection();
@@ -38,6 +40,7 @@ public class ProveedorDAO {
         return null;
     }
 
+    @Override
     public List<Proveedor> listarTodos() throws SQLException {
         List<Proveedor> lista = new ArrayList<Proveedor>();
         String sql = "SELECT rut, razon_social, telefono, correo FROM proveedor ORDER BY razon_social";
@@ -51,6 +54,7 @@ public class ProveedorDAO {
         return lista;
     }
 
+    @Override
     public boolean actualizar(Proveedor proveedor) throws SQLException {
         String sql = "UPDATE proveedor SET razon_social = ?, telefono = ?, correo = ? WHERE rut = ?";
         try (Connection conn = ConexionBD.getConnection();
@@ -63,6 +67,7 @@ public class ProveedorDAO {
         }
     }
 
+    @Override
     public boolean eliminar(String rut) throws SQLException {
         String sql = "DELETE FROM proveedor WHERE rut = ?";
         try (Connection conn = ConexionBD.getConnection();

@@ -14,11 +14,12 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BebestibleDAO {
+public class BebestibleDAO implements IBebestibleDAO {
 
     private static final String COLUMNAS = "codigo, tipo, nombre, marca, volumen_ml, costo_base, estado, "
             + "grado_alcoholico, categoria, formato, variedad, endulzante, rut_proveedor";
 
+    @Override
     public boolean insertar(Bebestible bebestible) throws SQLException {
         String sql = "INSERT INTO bebestible (" + COLUMNAS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = ConexionBD.getConnection();
@@ -36,6 +37,7 @@ public class BebestibleDAO {
         }
     }
 
+    @Override
     public Bebestible buscarPorCodigo(String codigo) throws SQLException {
         String sql = "SELECT " + COLUMNAS + " FROM bebestible WHERE codigo = ?";
         try (Connection conn = ConexionBD.getConnection();
@@ -50,6 +52,7 @@ public class BebestibleDAO {
         return null;
     }
 
+    @Override
     public List<Bebestible> listarTodos() throws SQLException {
         List<Bebestible> lista = new ArrayList<Bebestible>();
         String sql = "SELECT " + COLUMNAS + " FROM bebestible ORDER BY codigo";
@@ -63,6 +66,7 @@ public class BebestibleDAO {
         return lista;
     }
 
+    @Override
     public boolean actualizar(Bebestible bebestible) throws SQLException {
         String sql = "UPDATE bebestible SET tipo = ?, nombre = ?, marca = ?, volumen_ml = ?, costo_base = ?, "
                 + "estado = ?, grado_alcoholico = ?, categoria = ?, formato = ?, variedad = ?, endulzante = ?, "
@@ -82,6 +86,7 @@ public class BebestibleDAO {
         }
     }
 
+    @Override
     public boolean eliminar(String codigo) throws SQLException {
         String sql = "DELETE FROM bebestible WHERE codigo = ?";
         try (Connection conn = ConexionBD.getConnection();
